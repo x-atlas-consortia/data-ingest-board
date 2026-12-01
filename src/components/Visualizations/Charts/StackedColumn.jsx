@@ -199,7 +199,7 @@ const StackedColumn = memo(({
     return (
         <div
             className={`c-visualizations__chart c-visualizations__stackedColumn`}
-            id={`c-visualizations__stackedColumn--${chartId}`}
+            id={`c-visualizations__stackedColumn--${chartId}`} style={{overflowX: 'hidden'}}
         ></div>
     )
 })

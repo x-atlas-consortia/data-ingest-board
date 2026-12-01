@@ -198,7 +198,7 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
                 let divWidth = $parent.width()
                 let i = 0
                 
-                while (divWidth <= 0 && i < 10) {
+                while (divWidth <= 0 && i < 3) {
                     $parent = $parent.parent()
                     divWidth = $parent.width()
                     i++

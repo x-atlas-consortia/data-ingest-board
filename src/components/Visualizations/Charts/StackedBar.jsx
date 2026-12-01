@@ -2,7 +2,6 @@ import * as d3 from 'd3'
 import { useContext, useEffect, useRef, memo } from 'react'
 import PropTypes from 'prop-types'
 import ChartContext from '@/context/ChartContext'
-import THEME from '@/lib/helpers/theme'
 
 const StackedBar = memo(({
     setLegend,

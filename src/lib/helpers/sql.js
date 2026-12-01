@@ -117,7 +117,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT DATE_TRUNC('month', request_date_time) AS time_bucket, SUM(CASE WHEN user='' THEN 1 ELSE 0 END) AS is_anonymous, SUM(CASE WHEN user <> '' THEN 1 ELSE 0 END) AS is_signed_in FROM api_usage  GROUP BY ALL ORDER BY time_bucket, is_anonymous;`
+            return `SELECT DATE_TRUNC('month', request_date_time) AS time_bucket, SUM(CASE WHEN user_name IS NULL THEN 1 ELSE 0 END) AS is_anonymous, SUM(CASE WHEN user_name IS NOT NULL AND user_name <> '' THEN 1 ELSE 0 END) AS is_signed_in FROM api_usage  GROUP BY ALL ORDER BY time_bucket, is_anonymous;`
         },
         countries: ({from, to}) => {
             // TODO use whereClause
@@ -127,7 +127,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT country_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user) as users FROM api_usage GROUP BY country_name ORDER BY requests DESC;;`
+            return `SELECT country_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name ORDER BY requests DESC;;`
         },
         topCities: ({from, to}) => {
             // TODO use whereClause
@@ -137,7 +137,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT country_name, city_name, region_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user) as users FROM api_usage GROUP BY country_name, city_name, region_name ORDER BY requests DESC;`
+            return `SELECT country_name, city_name, region_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name, city_name, region_name ORDER BY requests DESC;`
         },
         lastXMonths: {
             totalRequests: ({ months = 12 }) => {

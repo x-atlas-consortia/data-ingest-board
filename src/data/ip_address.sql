@@ -31,7 +31,7 @@ CREATE TABLE "main"."api_usage" (
         region_name VARCHAR,
         city_name VARCHAR,
         zip_code VARCHAR,
-        user VARCHAR,
+        user_name VARCHAR,
         user_domain VARCHAR,
         user_tld VARCHAR
 );

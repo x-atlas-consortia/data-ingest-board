@@ -1171,34 +1171,39 @@ const ApiRequests = memo(({ from, to }) => {
         const url = URLS.ingest.analytics.query()
 
         const headers = getHeadersWith(globusToken).headers
-        const query = 'SELECT * from api_usage LIMIT 300 OFFSET 600'
+        const query = 'SELECT * from api_usage LIMIT 300 OFFSET 1'
         const response = await callService(url, headers, { query }, 'POST')
         const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
         const ips = {}
         if (response.status == 200) {
             const data = dataToArrayofObjects(response.data)
             let details = {}
-            let id = 800
+            let id = 1
             const users = [
                 {
-                    user: 'etsou2@johnshopkins.edu',
+                    user_name: 'etsou2@johnshopkins.edu',
                     user_domain: 'johnshopkins.edu',
                     user_tld: 'johnshopkins.edu'
                 },
                 {
-                    user: 'james@johnshopkins.edu',
+                    user_name: 'james@johnshopkins.edu',
                     user_domain: 'johnshopkins.edu',
                     user_tld: 'johnshopkins.edu'
                 },
                 {
-                    user: 'jane@pitt.edu',
+                    user_name: 'jane@pitt.edu',
                     user_domain: 'pitt.edu',
                     user_tld: 'pitt.edu'
                 },
                 {
-                    user: 'brendan@psc.edu',
+                    user_name: 'brendan@psc.edu',
                     user_domain: 'psc.edu',
                     user_tld: 'psc.edu'
+                },
+                {
+                    user_name: null,
+                    user_domain: null,
+                    user_tld: null
                 }
             ]
             for (const d of data) {
@@ -1213,7 +1218,7 @@ const ApiRequests = memo(({ from, to }) => {
                     const randomIndex = Math.floor(Math.random() * users.length)
 
                     details = { id, ...d, ...ipDetails, ...users[randomIndex] }
-                    await sleep(2000)
+                    await sleep(3000)
                     await callService(localhost, headers, details, 'PUT')
                     id++
                 }
@@ -1222,11 +1227,11 @@ const ApiRequests = memo(({ from, to }) => {
         }
     }
 
-    useEffect(() => {
-        // if (!inserted.current) {
-        //     fetchClientIps()
-        // }
-    }, [])
+    // useEffect(() => {
+    //     if (!inserted.current) {
+    //         fetchClientIps()
+    //     }
+    // }, [])
 
     const items = [
         {

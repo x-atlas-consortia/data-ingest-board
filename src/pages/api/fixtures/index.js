@@ -81,7 +81,7 @@ export default async function handler(req, res) {
                 'region_name',
                 'city_name',
                 'zip_code',
-                'user',
+                'user_name',
                 'user_domain',
                 'user_tld'
             ]
@@ -99,7 +99,7 @@ export default async function handler(req, res) {
                     )
                     values.push(dateValue(daysSinceEpoch))
                 } else {
-                    values.push(data[c] === undefined ? '' : data[c])
+                    values.push(data[c] === undefined ? null : data[c])
                 }
             }
 
