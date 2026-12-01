@@ -164,11 +164,11 @@ const SQL = {
             },
             errorRate: ({ months = 12 }) => {
                 const wherePriorClause = SQL.wherePrior({ months, field: indexFixtures.apiRequests.date })
-                return `SELECT ROUND(SUM(CASE WHEN response_code >= 400 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
+                return `SELECT COALESCE(ROUND(SUM(CASE WHEN response_code >= 400 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}), 0) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
             },
             serverErrors: ({ months = 12 }) => {
                 const wherePriorClause = SQL.wherePrior({ months, field: indexFixtures.apiRequests.date })
-                return `SELECT ROUND(SUM(CASE WHEN response_code >= 500 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
+                return `SELECT COALESCE(ROUND(SUM(CASE WHEN response_code >= 500 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}), 0) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
             }
         },
         priorToLastXMonths: {
@@ -186,11 +186,11 @@ const SQL = {
             },
             errorRate: ({ months1 = 12, months2 = 24 }) => {
                 const wherePriorClause = SQL.wherePriorToPrior({ months1, months2, field: indexFixtures.apiRequests.date })
-                return `SELECT ROUND(SUM(CASE WHEN response_code >= 400 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
+                return `SELECT COALESCE(ROUND(SUM(CASE WHEN response_code >= 400 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}), 0) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
             },
             serverErrors: ({ months1 = 12, months2 = 24 }) => {
                 const wherePriorClause = SQL.wherePriorToPrior({ months1, months2, field: indexFixtures.apiRequests.date })
-                return `SELECT ROUND(SUM(CASE WHEN response_code >= 500 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
+                return `SELECT COALESCE(ROUND(SUM(CASE WHEN response_code >= 500 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), ${indexFixtures.decimalPlaces}), 0) AS error_rate FROM api_usage ${wherePriorClause}`.trim()
             }
         }
     },

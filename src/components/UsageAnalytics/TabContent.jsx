@@ -25,13 +25,13 @@ const TabContent = memo(({ tabKey, cardType, from, to }) => {
                 {perc > 0 ? (
                     <ArrowUpOutlined style={{ color: cardConfig?.negative ? 'red' : 'green' }} />
                 ) : (
-                    <ArrowDownOutlined style={{ color: 'red' }} />
+                    <ArrowDownOutlined style={{ color: cardConfig?.negative ? 'green' : 'red' }} />
                 )}{' '}
                 <span
                     style={{
                         fontSize: '12px',
                         fontWeight: 'bold',
-                        color: perc > 0 && !cardConfig?.negative ? 'green' : 'red'
+                        color: perc > 0 || (cardConfig?.negative && perc <= 0) ? 'green' : 'red'
                     }}
                 >
                     {perc.toFixed(2)} %
@@ -67,7 +67,7 @@ const TabContent = memo(({ tabKey, cardType, from, to }) => {
                 serverErrors: {
                     negative: true,
                     title: `Server errors, last ${'month'.plural(_months.apiRequests)}`,
-                    debug: true,
+                    //debug: true,
                     formatter: (data) => `${data.rows[0][0]} %`
                 }
             }
