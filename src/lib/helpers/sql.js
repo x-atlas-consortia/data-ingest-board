@@ -1,6 +1,6 @@
 export const indexFixtures = {
     decimalPlaces: 4,
-    apiRequests:  {date: 'request_date_time',},
+    apiRequests:  {date: 'request_date_time', clientScript: `CASE WHEN regexp_matches(coalesce(user_agent, ''), '(?i)uptimerobot|pingdom|statuscake|health') THEN 'Monitoring'          WHEN regexp_matches(coalesce(user_agent, ''), '(?i)bot|spider|crawl|externalagent|slurp|Nexus 5X Build/MMB29P') THEN 'Crawler / bot'          WHEN regexp_matches(coalesce(user_agent, ''), '(?i)python|urllib|aiohttp|httpx') THEN 'Python script'          WHEN regexp_matches(coalesce(user_agent, ''), '(?i)httr|r-curl|libcurl|curl/|wget|java|go-http|node|axios|okhttp|postman') THEN 'Other script / tool'          WHEN regexp_matches(coalesce(user_agent, ''), '(?i)mozilla') THEN 'Web browser'          ELSE 'Other / unknown' END AS client_type `},
     fileDownloads:  {date: 'download_date_time'} 
 }
 
@@ -129,6 +129,16 @@ const SQL = {
 
             return `SELECT country_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name ORDER BY requests DESC;;`
         },
+        mostActiveUsers: ({from, to}) => {
+            // TODO use whereClause
+            const whereClause = SQL.whereClause({
+                from,
+                to,
+                field: indexFixtures.apiRequests.date
+            })
+
+            return `SELECT ${indexFixtures.apiRequests.clientScript}, strftime(date_trunc('month', request_date), '%Y-%m') AS month, count(DISTINCT month) AS active_months, strftime(min(request_date), '%Y-%m-%d') AS first_call, strftime(max(request_date), '%Y-%m-%d') AS last_call, user_name, country_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT entity_uuid) as entities, COUNT(DISTINCT resource_path) as endpoints FROM api_usage GROUP BY user_agent, request_date, user_name, country_name ORDER BY requests DESC;`
+        },
         topCities: ({from, to}) => {
             // TODO use whereClause
             const whereClause = SQL.whereClause({
@@ -137,7 +147,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT country_name, city_name, region_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name, city_name, region_name ORDER BY requests DESC;`
+            return `SELECT country_name, city_name, region_name,  COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name, city_name, region_name ORDER BY requests DESC;`
         },
         lastXMonths: {
             totalRequests: ({ months = 12 }) => {

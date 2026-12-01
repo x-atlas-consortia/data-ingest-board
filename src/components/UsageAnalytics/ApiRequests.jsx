@@ -1030,6 +1030,83 @@ const clientsAndUsersCharts = (from, to) => {
         {
             component: (
                 <DetailSuspence
+                    key="most-active-users"
+                    suspenseBlockStyle={true}
+                    query={SQL.apiRequests.mostActiveUsers({ from, to })}
+                    hostUrl={localhost}
+                    buildCallback={(rawData) => {
+                        const data = rawData // dataToArrayofObjects(rawData)
+                        const columns = [
+                            {
+                                title: 'User',
+                                dataIndex: 'user_name',
+                                key: 'user_name'
+                            },
+                            {
+                                title: 'Country',
+                                dataIndex: 'country_name',
+                                key: 'country_name'
+                            },
+                            {
+                                title: 'Requests',
+                                dataIndex: 'requests',
+                                key: 'requests',
+                                minWidth: '150px',
+                                render: (text) => <InbarCell text={text} />
+                            },
+                            {
+                                title: 'Client IPs',
+                                dataIndex: 'clients',
+                                key: 'clients'
+                            },
+                            {
+                                title: 'Endpoints',
+                                dataIndex: 'endpoints',
+                                key: 'endpoints'
+                            },
+                            {
+                                title: 'Entities',
+                                dataIndex: 'entities',
+                                key: 'entities'
+                            },
+                            {
+                                title: 'Client Type',
+                                dataIndex: 'client_type',
+                                key: 'client_type'
+                            },
+                            {
+                                title: 'Active months',
+                                dataIndex: 'active_months',
+                                key: 'active_months'
+                            },
+                            {
+                                title: 'First call',
+                                dataIndex: 'first_call',
+                                key: 'first_call'
+                            },
+                            {
+                                title: 'Last call',
+                                dataIndex: 'last_call',
+                                key: 'last_call'
+                            }
+                        ]
+                        return (
+                            <TableCard
+                                data={data}
+                                columns={columns}
+                                title='Most active users'
+                                subTitle={`Top 50 signed-in users by requests, all time, with how broadly and how long each uses the API. From ${from} to ${to}`}
+                                footer={<small><strong>Why this view:</strong> separates sustained integrations (many active months, many entities) from one-off scripts.</small>}
+                            />
+                        )
+                    }}
+                />
+            )
+            
+        },
+        {
+            component: (
+                <DetailSuspence
                     key="top-cities"
                     suspenseBlockStyle={true}
                     query={SQL.apiRequests.topCities({ from, to })}
