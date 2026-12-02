@@ -540,7 +540,6 @@ const endpointsCharts = (from, to) => {
                                     />
                                 )
                             },
-
                             {
                                 title: 'Share',
                                 dataIndex: 'share',
@@ -626,6 +625,9 @@ const endpointsCharts = (from, to) => {
                                 logScale: {
                                     checked: false
                                 }
+                            },
+                            export: {
+                                data,
                             },
                             data: Object.values(formattedData),
 
@@ -960,16 +962,16 @@ const clientsAndUsersCharts = (from, to) => {
                                 const formattedData = {}
 
                                 for (const d of data) {
-                                    formattedData[d.country_name] = {
-                                        ...(formattedData[d.country_name] ||
+                                    formattedData[d.country] = {
+                                        ...(formattedData[d.country] ||
                                             {}),
                                         ...d,
-                                        group: d.country_name
+                                        group: d.country
                                     }
                                 }
                                 const _onBuildToolTip = (id, e, d, { label, value }) => {
                                     return `<div class="c-visualizations__tooltipWrap">
-                                        <strong>${d.data.country_name}</strong> <br>
+                                        <strong>${d.data.country}</strong> <br>
                                         <span>${formatNum(d.data.requests)} requests</span> <br>
                                         <span>${formatNum(d.data.clients)} clients</span> <br>
                                         <span>${formatNum(d.data.users)} users</span>
@@ -994,7 +996,7 @@ const clientsAndUsersCharts = (from, to) => {
                                 const exportConfig = {
                                     data,
                                     columns: [
-                                        { key: 'country_name', title: 'Country' },
+                                        { key: 'country', title: 'Country' },
                                         { key: 'requests', title: 'Requests' },
                                         { key: 'clients', title: 'Client IPs' },
                                         { key: 'users', title: 'Users' }
@@ -1010,8 +1012,8 @@ const clientsAndUsersCharts = (from, to) => {
                                         export: exportConfig,
                                         config: {
                                             data: data.map((d) => ({
-                                                id: d.country_name,
-                                                label: d.country_name,
+                                                id: d.country,
+                                                label: d.country,
                                                 value: d.requests,
                                                 data: d
                                             })),
@@ -1025,8 +1027,8 @@ const clientsAndUsersCharts = (from, to) => {
                                         export: exportConfig,
                                         config: {
                                             data: data.map((d) => ({
-                                                id: d.country_name,
-                                                label: d.country_name,
+                                                id: d.country,
+                                                label: d.country,
                                                 value: d.clients,
                                                 data: d
                                             })),
@@ -1039,8 +1041,8 @@ const clientsAndUsersCharts = (from, to) => {
                                         export: exportConfig,
                                         config: {
                                             data: data.map((d) => ({
-                                                id: d.country_name,
-                                                label: d.country_name,
+                                                id: d.country,
+                                                label: d.country,
                                                 value: d.users,
                                                 data: d
                                             })),
@@ -1089,8 +1091,8 @@ const clientsAndUsersCharts = (from, to) => {
                             },
                             {
                                 title: 'Country',
-                                dataIndex: 'country_name',
-                                key: 'country_name'
+                                dataIndex: 'country',
+                                key: 'country'
                             },
                             {
                                 title: 'Requests',
@@ -1161,18 +1163,18 @@ const clientsAndUsersCharts = (from, to) => {
                         const columns = [
                             {
                                 title: 'City',
-                                dataIndex: 'city_name',
-                                key: 'city_name'
+                                dataIndex: 'city',
+                                key: 'city'
                             },
                             {
                                 title: 'Region',
-                                dataIndex: 'region_name',
-                                key: 'region_name'
+                                dataIndex: 'region',
+                                key: 'region'
                             },
                             {
                                 title: 'Country',
-                                dataIndex: 'country_name',
-                                key: 'country_name'
+                                dataIndex: 'country',
+                                key: 'country'
                             },
                             {
                                 title: 'Requests',
@@ -1227,9 +1229,9 @@ const clientsAndUsersCharts = (from, to) => {
                         const exportConfig = {
                             data,
                             columns: [
-                                { key: 'city_name', title: 'City' },
-                                { key: 'region_name', title: 'Region' },
-                                { key: 'country_name', title: 'Country' },
+                                { key: 'city', title: 'City' },
+                                { key: 'region', title: 'Region' },
+                                { key: 'country', title: 'Country' },
                                 { key: 'requests', title: 'Requests' },
                                 { key: 'clients', title: 'Client IPs' },
                                 { key: 'users', title: 'Users' }
@@ -1245,11 +1247,11 @@ const clientsAndUsersCharts = (from, to) => {
                                 },
                                 export: exportConfig,
                                 config: {
-                                    data: data.filter((d) => d.country_name === 'United States of America').map((d) => ({
-                                        id: d.city_name,
-                                        label: d.city_name,
+                                    data: data.filter((d) => d.country === 'United States of America').map((d) => ({
+                                        id: d.city,
+                                        label: d.city,
                                         value: d.requests,
-                                        data: {...d, city: d.city_name, country: d.country_name, region: d.region_name}
+                                        data: d
                                     })),
                                 }
                             },
@@ -1266,7 +1268,7 @@ const clientsAndUsersCharts = (from, to) => {
                                         id: d.country,
                                         label: d.country,
                                         value: d.requests,
-                                        data: {...d, city: d.city_name, country: d.country_name, region: d.region_name}
+                                        data: d
                                     })),
                                     style: {
                                         valueFormatter: ({ d, v }) => {

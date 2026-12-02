@@ -87,3 +87,19 @@ Configure the json object with the following properties:
 | **afterBannerClassName**  | *string*      | Set a class name on div of `afterBanner`.                                                                           |
 | **sectionClassName**      | *string*      | A class name for the `c-AppBanner` section. Default: `container`.                                                   |
 | **ariaLabel**             | *string*      | For accessibility, add a unique label to the `c-AppBanner` section                                                  |
+
+```
+USE "usage-analytics";
+
+CREATE TABLE "main"."ip_address" (
+    id VARCHAR PRIMARY KEY,
+    country VARCHAR,
+    region VARCHAR,
+    city VARCHAR,
+    longitude VARCHAR,
+    latitude VARCHAR,
+    zip VARCHAR,
+    created_at TIMESTAMP DEFAULT current_timestamp
+);
+
+```

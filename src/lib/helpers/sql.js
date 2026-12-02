@@ -127,7 +127,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT country_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name ORDER BY requests DESC;;`
+            return `SELECT country_name AS country, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country ORDER BY requests DESC;;`
         },
         mostActiveUsers: ({from, to}) => {
             // TODO use whereClause
@@ -137,7 +137,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT ${indexFixtures.apiRequests.clientScript}, strftime(date_trunc('month', request_date), '%Y-%m') AS month, count(DISTINCT month) AS active_months, strftime(min(request_date), '%Y-%m-%d') AS first_call, strftime(max(request_date), '%Y-%m-%d') AS last_call, user_name, country_name, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT entity_uuid) as entities, COUNT(DISTINCT resource_path) as endpoints FROM api_usage GROUP BY user_agent, request_date, user_name, country_name ORDER BY requests DESC;`
+            return `SELECT ${indexFixtures.apiRequests.clientScript}, strftime(date_trunc('month', request_date), '%Y-%m') AS month, count(DISTINCT month) AS active_months, strftime(min(request_date), '%Y-%m-%d') AS first_call, strftime(max(request_date), '%Y-%m-%d') AS last_call, user_name, country_name AS country, COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT entity_uuid) as entities, COUNT(DISTINCT resource_path) as endpoints FROM api_usage GROUP BY user_agent, request_date, user_name, country ORDER BY requests DESC;`
         },
         topCities: ({from, to}) => {
             // TODO use whereClause
@@ -147,7 +147,7 @@ const SQL = {
                 field: indexFixtures.apiRequests.date
             })
 
-            return `SELECT country_name, city_name, region_name,  COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country_name, city_name, region_name ORDER BY requests DESC;`
+            return `SELECT country_name AS country, city_name AS city, region_name AS region,  COUNT(*) AS requests, COUNT(DISTINCT client_ip) as clients, COUNT(DISTINCT user_name) as users FROM api_usage GROUP BY country, city, region ORDER BY requests DESC;`
         },
         lastXMonths: {
             totalRequests: ({ months = 12 }) => {
