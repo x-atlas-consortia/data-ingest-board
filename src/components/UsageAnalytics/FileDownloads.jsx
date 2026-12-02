@@ -815,6 +815,17 @@ const locationsCharts = (from, to) => {
                                 
                             </div>`
                         }
+                        const exportConfig = {
+                            data,
+                            columns: [
+                                { key: 'city', title: 'City' },
+                                { key: 'region', title: 'Region' },
+                                { key: 'country', title: 'Country' },
+                                { key: 'terabytes', title: 'TB' },
+                                { key: 'files', title: 'Files' },
+                                { key: 'users', title: 'Users' }
+                            ]
+                        }
                         const config = [
                             {
                                 label: 'United States',
@@ -823,6 +834,7 @@ const locationsCharts = (from, to) => {
                                 providerProps: {
                                     onBuildToolTip
                                 },
+                                export: exportConfig,
                                 config: {
                                     data: data.filter((d) => d.country === 'United States of America').map((d) => ({
                                         id: d.city,
@@ -839,6 +851,7 @@ const locationsCharts = (from, to) => {
                                 providerProps: {
                                     onBuildToolTip
                                 },
+                                export: exportConfig,
                                 config: {
                                     data: data.map((d) => ({
                                         id: d.country,

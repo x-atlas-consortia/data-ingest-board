@@ -319,7 +319,7 @@ const Usage = () => {
             )}
             {!showUnauthorized && (
                 <Layout>
-                    <UsageProvider>
+                    <UsageProvider from={fromDate} to={toDate}>
                     <Header
                         style={{ padding: 0, background: colorBgContainer }}
                         className='c-barHead'

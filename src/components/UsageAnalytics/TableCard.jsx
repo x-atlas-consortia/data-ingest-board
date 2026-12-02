@@ -1,10 +1,13 @@
-import React, { memo, useRef, useEffect } from 'react'
+import React, { memo, useRef, useEffect, useContext } from 'react'
 import { Card, Button } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import SearchFilterTable from '@/components/DataTable/SearchFilterTable'
+import TABLE from '@/lib/helpers/table'
+import UsageContext from '@/context/UsageContext'
 
 const TableCard = memo(({ title, subTitle, data, columns, footer }) => {
     const tableRef = useRef(null)
+    const { from, to } = useContext(UsageContext)
 
     const renderInbars = () => {
         //const cells = tableRef.current.querySelectorAll('.js-inbar')
@@ -45,13 +48,22 @@ const TableCard = memo(({ title, subTitle, data, columns, footer }) => {
         }
     }, [])
 
+    const exportCSV = () => {
+        const filename = `${title.toDashedCase()}-${from}-${to}.csv`
+        TABLE.generateCSVFile(data, filename, columns)
+    }
+
     return (
         <div className='c-usageCard c-usageCard--table'>
           <Card
             title={title}
             extra={
+              
                 <Button
                     type='primary'
+                    onClick={exportCSV}
+                    data-gtm-info={title.toDashedCase()}
+                    data-gtm-action='export'
                     icon={<DownloadOutlined />}
                     size={'small'}
                 >

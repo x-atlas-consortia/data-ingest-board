@@ -2,7 +2,7 @@ import { createContext, useEffect, useState, useRef} from 'react'
 
 const UsageContext = createContext()
 
-export const UsageProvider = ({ children }) => {
+export const UsageProvider = ({ children, from, to }) => {
 
     const getIpDetails = async (ip) => {
         const result = await fetch(`/api/fixtures?q=${ip}`)
@@ -61,7 +61,7 @@ export const UsageProvider = ({ children }) => {
     }
 
     return (
-        <UsageContext.Provider value={{ getIpDetails  }}>
+        <UsageContext.Provider value={{ getIpDetails, from, to }}>
             {children}
         </UsageContext.Provider>
     )

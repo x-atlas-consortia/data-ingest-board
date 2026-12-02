@@ -1,9 +1,12 @@
-import React, { memo, useState } from 'react'
+import React, { memo, useState, useContext } from 'react'
 import { DownloadOutlined, SettingOutlined } from '@ant-design/icons'
 import { Button, Dropdown, message, Space, Switch } from 'antd'
+import TABLE from '@/lib/helpers/table'
+import UsageContext from '@/context/UsageContext'
 
 const ChartCardActions = memo(({ config, indexKey, logScale, onChangeLogScale }) => {
   const [isLogScale, setIsLogScale] = useState(logScale)
+  const {from, to} = useContext(UsageContext)
 
   const scaleTypeChange = (checked) => {
     setIsLogScale(checked)
@@ -51,6 +54,8 @@ const ChartCardActions = memo(({ config, indexKey, logScale, onChangeLogScale })
 
     const onClick = ({ key }) => {
         if (key === 'export') {
+            const filename = `${indexKey}-${from}-${to}.csv`
+            TABLE.generateCSVFile(config.export?.data || config.config.data ||config.data, filename, config.export?.columns)
             //message.success('Exporting...')
         }
     }

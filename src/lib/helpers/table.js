@@ -274,7 +274,7 @@ const TABLE = {
                 let sep, c, col
                 for (let i = 0; i < _cols.length; i++) {
                     sep = i === _cols.length - 1 ? '' : ','
-                    c = _cols[i]
+                    c = d ? (_cols[i]?.key || _cols[i]) : (_cols[i]?.title || _cols[i])
                     col = d ? d[c] : c
                     _data += `"${col}"${sep}`
                 }

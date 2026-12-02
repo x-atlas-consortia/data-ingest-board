@@ -64,6 +64,8 @@ const trafficCharts = (from, to) => {
                                 }
                             }
                         }
+                        const columns = Object.keys(data[0])
+                        columns[0] = { key: 'time_bucket', title: 'Date' }
                         const config = {
                             providerProps: {
                                 onBuildToolTip: (id, e, d) => {
@@ -76,6 +78,10 @@ const trafficCharts = (from, to) => {
                                             : new Date(d.group).toDateString()
                                     })
                                 }
+                            },
+                            export: {
+                                data,
+                                columns
                             },
                             // optionsMenu: {
                             //     logScale: {
@@ -162,6 +168,9 @@ const trafficCharts = (from, to) => {
                                         providerProps: {
                                             onBuildToolTip: _onBuildToolTip
                                         },
+                                        export: {
+                                            data,
+                                        },
                                         config: {
                                             data: Object.values(formattedData),
                                             xAxis: {
@@ -180,7 +189,9 @@ const trafficCharts = (from, to) => {
                                         label: 'Client IPs',
                                         value: 'clients',
                                         chartType: 'Column',
-
+                                        export: {
+                                            data,
+                                        },
                                         config: {
                                             data: data.map((d) => ({
                                                 id: d.time_bucket,
@@ -210,7 +221,9 @@ const trafficCharts = (from, to) => {
                                         label: 'Entities',
                                         value: 'entities',
                                         chartType: 'Column',
-
+                                        export: {
+                                            data,
+                                        },
                                         config: {
                                             data: data.map((d) => ({
                                                 id: d.time_bucket,
@@ -274,6 +287,9 @@ const trafficCharts = (from, to) => {
                                         logScale: {
                                             checked: true
                                         }
+                                    },
+                                    export: {
+                                        data,
                                     },
                                     data: data.map((d) => ({
                                         id: d.response_code.toString(),
@@ -400,6 +416,8 @@ const trafficCharts = (from, to) => {
                                     v.toString().padStart(2, '0') + ':00'
                             }
                         }
+                        const columns = Object.keys(data[0])
+                        columns[0] = { key: 'dow', title: 'Day of week' }
                         const config = [
                             {
                                 label: 'Distinct client IPs',
@@ -408,6 +426,10 @@ const trafficCharts = (from, to) => {
                                     logScale: {
                                         checked: true
                                     }
+                                },
+                                export: {
+                                    data,
+                                    columns
                                 },
                                 providerProps: {
                                     onBuildToolTip: (id, e, d) => {
@@ -437,7 +459,10 @@ const trafficCharts = (from, to) => {
                                         checked: true
                                     }
                                 },
-
+                                export: {
+                                    data,
+                                    columns
+                                },
                                 config: {
                                     data: data.map((d) => ({
                                         id: d.dow,
@@ -870,6 +895,14 @@ const clientsAndUsersCharts = (from, to) => {
                                             })
                                         }
                                     },
+                                    export: {
+                                        data,
+                                        columns: [
+                                            { key: 'time_bucket', title: 'Date' },
+                                            { key: 'type', title: 'Auth Status' },
+                                            { key: 'count', title: 'Count' }
+                                        ]
+                                    },
                                     data: Object.keys(formattedData).map(
                                         (time_bucket) => ({
                                             id: time_bucket,
@@ -958,6 +991,15 @@ const clientsAndUsersCharts = (from, to) => {
                                             formatNum(v)
                                     }
                                 }
+                                const exportConfig = {
+                                    data,
+                                    columns: [
+                                        { key: 'country_name', title: 'Country' },
+                                        { key: 'requests', title: 'Requests' },
+                                        { key: 'clients', title: 'Client IPs' },
+                                        { key: 'users', title: 'Users' }
+                                    ]
+                                }
                                 const config = [
                                     {
                                         label: 'Requests',
@@ -965,6 +1007,7 @@ const clientsAndUsersCharts = (from, to) => {
                                         providerProps: {
                                             onBuildToolTip: _onBuildToolTip
                                         },
+                                        export: exportConfig,
                                         config: {
                                             data: data.map((d) => ({
                                                 id: d.country_name,
@@ -979,6 +1022,7 @@ const clientsAndUsersCharts = (from, to) => {
                                     {
                                         label: 'Client IPs',
                                         value: 'requests-by-countries-clients',
+                                        export: exportConfig,
                                         config: {
                                             data: data.map((d) => ({
                                                 id: d.country_name,
@@ -992,6 +1036,7 @@ const clientsAndUsersCharts = (from, to) => {
                                     {
                                         label: 'Users',
                                         value: 'requests-by-countries-users',
+                                        export: exportConfig,
                                         config: {
                                             data: data.map((d) => ({
                                                 id: d.country_name,
@@ -1179,6 +1224,17 @@ const clientsAndUsersCharts = (from, to) => {
                                 
                             </div>`
                         }
+                        const exportConfig = {
+                            data,
+                            columns: [
+                                { key: 'city_name', title: 'City' },
+                                { key: 'region_name', title: 'Region' },
+                                { key: 'country_name', title: 'Country' },
+                                { key: 'requests', title: 'Requests' },
+                                { key: 'clients', title: 'Client IPs' },
+                                { key: 'users', title: 'Users' }
+                            ]
+                        }
                         const config = [
                             {
                                 label: 'United States',
@@ -1187,6 +1243,7 @@ const clientsAndUsersCharts = (from, to) => {
                                 providerProps: {
                                     onBuildToolTip
                                 },
+                                export: exportConfig,
                                 config: {
                                     data: data.filter((d) => d.country_name === 'United States of America').map((d) => ({
                                         id: d.city_name,
@@ -1203,6 +1260,7 @@ const clientsAndUsersCharts = (from, to) => {
                                 providerProps: {
                                     onBuildToolTip
                                 },
+                                export: exportConfig,
                                 config: {
                                     data: data.map((d) => ({
                                         id: d.country,
