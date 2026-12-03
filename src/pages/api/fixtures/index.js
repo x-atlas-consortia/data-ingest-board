@@ -24,7 +24,7 @@ export default async function handler(req, res) {
         const dbPath = path.join(
             process.cwd(),
             'data',
-            'usage-analytics.duckdb'
+            'usage-analytics-api-usage.duckdb'
         )
         const instance = await DuckDBInstance.create(dbPath)
         const connection = await instance.connect()
@@ -35,8 +35,13 @@ export default async function handler(req, res) {
             const query = body?.query
 
             const reader = await connection.runAndReadAll(query)
+            // Return the data as an array of objects, where each object represents a row with column names as keys
+            const data = reader.getRowObjects()
+            const columns = data.length > 0 ? Object.keys(data[0]) : []
+            const rows = data.map((row) => Object.values(row))
+            // Return in the format { columns: [...], rows: [...] } like production DuckDB API
+            res.status(200).json({ columns, rows })
 
-            res.status(200).json(reader.getRowObjects())
         } else if (req.method === 'PUT') {
             const types = [
                 BIGINT,

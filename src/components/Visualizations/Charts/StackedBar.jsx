@@ -155,7 +155,6 @@ const StackedBar = memo(({
             .style('font-size', sizing.font.size)
 
         yAxisGroup
-             .selectAll('.tick text')
              .style('cursor', 'pointer')
              .on('mouseover', function (event, d) {
                  toolTipHandlers(chartId).mouseover(event, d)

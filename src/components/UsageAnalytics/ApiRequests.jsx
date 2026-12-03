@@ -850,10 +850,11 @@ const clientsAndUsersCharts = (from, to) => {
                             query={SQL.apiRequests.signedInStatus({ from, to })}
                             buildCallback={(rawData) => {
                                 // TODO use real api
-                                const list = rawData //dataToArrayofObjects(rawData)
+                                const list = dataToArrayofObjects(rawData)
                                 const data = []
                                 let timeBucket
                                 for (const item of list) {
+                                    // may not need on production, but for testing, the time_bucket is a microseconds timestamp, so convert to a date string
                                     const date = new Date(
                                         item.time_bucket.micros  / 1000
                                     )
@@ -938,10 +939,7 @@ const clientsAndUsersCharts = (from, to) => {
                                         footer={
                                             <small>
                                                 <strong>Why this view:</strong>{' '}
-                                                401 and 403 show authorization
-                                                friction; 307 and 303 show
-                                                redirect use; 429 shows rate
-                                                limiting.
+                                                once user_username is populated, this shows how much use is attributable to known people, which is what funders ask for.
                                             </small>
                                         }
                                     />
@@ -956,8 +954,8 @@ const clientsAndUsersCharts = (from, to) => {
                             hostUrl={localhost}
                             query={SQL.apiRequests.countries({ from, to })}
                             buildCallback={(rawData) => {
-                                //const data = dataToArrayofObjects(rawData)
-                                const data = rawData
+                                const data = dataToArrayofObjects(rawData)
+                                //const data = rawData
 
                                 const formattedData = {}
 
@@ -1082,7 +1080,7 @@ const clientsAndUsersCharts = (from, to) => {
                     query={SQL.apiRequests.mostActiveUsers({ from, to })}
                     hostUrl={localhost}
                     buildCallback={(rawData) => {
-                        const data = rawData // dataToArrayofObjects(rawData)
+                        const data = dataToArrayofObjects(rawData)
                         const columns = [
                             {
                                 title: 'User',
@@ -1159,7 +1157,7 @@ const clientsAndUsersCharts = (from, to) => {
                     query={SQL.apiRequests.topCities({ from, to })}
                     hostUrl={localhost}
                     buildCallback={(rawData) => {
-                        const data = rawData // dataToArrayofObjects(rawData)
+                        const data = dataToArrayofObjects(rawData)
                         const columns = [
                             {
                                 title: 'City',
@@ -1216,7 +1214,7 @@ const clientsAndUsersCharts = (from, to) => {
                     hostUrl={localhost}
                     query={SQL.apiRequests.topCities({ from, to })}
                     buildCallback={(rawData) => {
-                        const data = rawData //dataToArrayofObjects(rawData)
+                        const data = dataToArrayofObjects(rawData)
                         const onBuildToolTip = (id, e, d) => {
                             return `<div>
                                 <span>${d.data.city}, ${d.data.region}, ${d.data.country}</span> <br>

@@ -35,3 +35,12 @@ CREATE TABLE "main"."api_usage" (
         user_domain VARCHAR,
         user_tld VARCHAR
 );
+
+ALTER TABLE "main"."api_usage" ADD COLUMN country_code VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN country_name VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN region_name VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN city_name VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN zip_code VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN user_name VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN user_domain VARCHAR;
+ALTER TABLE "main"."api_usage" ADD COLUMN user_tld VARCHAR;

@@ -3,7 +3,7 @@ import { Card } from 'antd'
 import ChartCardActions from './ChartCardActions'
 import ChartWithLegend from '@/components/Visualizations/ChartWithLegend'
 
-const BasicCard = memo(({ title, chartType, data, children, footer }) => {
+const BasicCard = memo(({ title, subTitle, chartType, data, children, footer }) => {
     const [logScale, setLogScale] = useState(
         data.optionsMenu?.logScale?.checked
     )
@@ -40,6 +40,7 @@ const BasicCard = memo(({ title, chartType, data, children, footer }) => {
                     />
                 }
             >
+                <p className='ant-card-description'>{subTitle}</p>
                 {children}
                 <ChartWithLegend chartId={title.toDashedCase()} {...chartProps} />
                 {/* <Column {...data} /> */}

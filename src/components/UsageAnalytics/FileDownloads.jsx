@@ -228,7 +228,7 @@ const downloadsCharts = (from, to) => {
         },
         {
             component: (
-                <div className='row mt-2'>
+                <div className='row mt-2' key='data-transferred-by-assay--active-users-by-month'>
                     <div className='col-md-6'>
                         <DetailSuspence
                             key='data-transferred-by-assay'
@@ -249,6 +249,7 @@ const downloadsCharts = (from, to) => {
                                 const config = {
                                     providerProps: {
                                         onBuildToolTip: (id, e, d) => {
+                                            
                                             return onBuildToolTip(id, e, d, {
                                                 row:
                                                     formattedData[d] ||
@@ -433,17 +434,20 @@ const downloadsCharts = (from, to) => {
                             {
                                 title: 'Files',
                                 dataIndex: 'files',
-                                key: 'files'
+                                key: 'files',
+                                render: (text) => <span>{formatNum(text)}</span>
                             },
                             {
                                 title: 'Users',
                                 dataIndex: 'users',
-                                key: 'users'
+                                key: 'users',
+                                render: (text) => <span>{formatNum(text)}</span>
                             },
                             {
                                 title: 'Datasets',
                                 dataIndex: 'datasets',
-                                key: 'datasets'
+                                key: 'datasets',
+                                render: (text) => <span>{formatNum(text)}</span>
                             },
                             {
                                 title: 'Median MB',
