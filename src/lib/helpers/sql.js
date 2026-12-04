@@ -11,7 +11,7 @@ const SQL = {
             whereClauses.push(`${field} >= '${from}'`)
         }
         if (to) {
-            whereClauses.push(`${field} <= '${to}'`)
+            to === 'now' ? whereClauses.push(`${field} <= NOW()`) : whereClauses.push(`${field} <= '${to}'`)
         }
         return whereClauses.length > 0
             ? `WHERE ${whereClauses.join(' AND ')}`

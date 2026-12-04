@@ -849,12 +849,13 @@ const clientsAndUsersCharts = (from, to) => {
                             suspenseBlockStyle={true}
                             hostUrl={localhost}
                             query={SQL.apiRequests.signedInStatus({ from, to })}
-                            buildCallback={(rawData) => {
-                                // TODO use real api
+                            buildCallback={(rawData) => { 
                                 const list = dataToArrayofObjects(rawData)
                                 const data = []
                                 let timeBucket
                                 for (const item of list) {
+                                    // TODO double check type of time_bucket, it should be a string, but the query returns a microseconds timestamp. 
+                                    // This is a temporary fix to convert it to a date string.
                                     // may not need on production, but for testing, the time_bucket is a microseconds timestamp, so convert to a date string
                                     const date = new Date(
                                         item.time_bucket.micros  / 1000
@@ -956,8 +957,6 @@ const clientsAndUsersCharts = (from, to) => {
                             query={SQL.apiRequests.countries({ from, to })}
                             buildCallback={(rawData) => {
                                 const data = dataToArrayofObjects(rawData)
-                                //const data = rawData
-
                                 const formattedData = {}
 
                                 for (const d of data) {
@@ -1363,6 +1362,8 @@ const ApiRequests = memo(({ from, to }) => {
         }
     }
 
+    // This is temporary code to fetch client IPs and their details, and insert them into the database. 
+    // It is commented out to avoid running it every time the component mounts. Uncomment it if you need to run it again.
     // useEffect(() => {
     //     if (!inserted.current) {
     //         fetchClientIps()

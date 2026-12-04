@@ -14,6 +14,7 @@ import {
     eq,
     getHeadersWith,
     sleep,
+    autoBlobDownloader,
 } from '@/lib/helpers/general'
 import ENVS from '@/lib/helpers/envs'
 import AppContext from '@/context/AppContext'
@@ -33,6 +34,8 @@ import { modalDefault } from '@/lib/constants'
 import Unauthorized from '@/components/Unauthorized'
 import SummaryCard from '@/components/UsageAnalytics/SummaryCard'
 import TabContent from '@/components/UsageAnalytics/TabContent'
+import URLS from '@/lib/helpers/urls'
+import { logger } from '@/lib/helpers/logger'
 
 const { Header, Content } = Layout
 const { RangePicker } = DatePicker
@@ -63,8 +66,6 @@ const Usage = () => {
     const [activeSection, setActiveSection] = useState(null)
     const indicesSections = useRef({})
     const [isBusy, setIsBusy] = useState(true)
-    const [extraActions, setExtraActions] = useState({})
-    const tabExtraActions = useRef({})
     const exportData = useRef({})
     const [showUnauthorized, setShowUnauthorized] = useState(false)
     const dateFormat = 'YYYY-MM-DD'
@@ -95,7 +96,6 @@ const Usage = () => {
 
     const handleDateRange = (dates, dateStrings) => {
         const [from, to] = dateStrings || [null, null]
-        setIsBusy(true)
         setFromDate(from)
         setToDate(to)
         _dispatchGTM('dateFilter')
@@ -165,7 +165,7 @@ const Usage = () => {
             let from =
                 fromDate ||
                 (data[`${s}MinDate`]
-                    ? data[`${s}MinDate`].hits.hits[0].sort[0]
+                    ? formatDate(new Date(data[`${s}MinDate`].rows[0]))
                     : null)
             if (eq(typeof from, 'number')) {
                 date = new Date(from)
@@ -240,20 +240,21 @@ const Usage = () => {
         setIsBusy(true)
         indicesSections.current = ENVS.usageAnalytics() || {}
         let _data = {}
-        let q, url, headers
+        let query, url, headers
         let promisesMinDate = []
         for (let s in indicesSections.current) {
             let index = indicesSections.current[s]
-            url = ENVS.urlFormat.search(index)
+            
+            url = URLS.ingest.analytics.query()
             headers = getHeadersWith(globusToken).headers
 
             if (!fromDate) {
                 // get the min date for each index to use as default fromDate if user doesn't select a date range
-                q = SQL.minDate({
+                query = SQL.minDate({
                     field: _cards[s].dateField || 'timestamp',
                     table: index
                 })
-                promisesMinDate.push(callService(url, headers, q, 'POST'))
+                promisesMinDate.push(callService(url, headers, {query}, 'POST'))
             }
         }
 
@@ -284,8 +285,11 @@ const Usage = () => {
         window.location = '/'
     }
 
-   const exportHandler = (indexKey) => {
-        // TODO
+   const exportHandler = () => {
+    
+        logger.debug('Exporting data for', activeSection, exportData.current)
+        const jsonString = JSON.stringify(exportData.current, null, 2);
+        autoBlobDownloader([jsonString], 'application/json', `usage-summary-data-${formatDate(new Date())}.json`)
     }
 
     const toggleOverview = () => {
@@ -309,7 +313,7 @@ const Usage = () => {
             )}
             {!showUnauthorized && (
                 <Layout>
-                    <UsageProvider from={fromDate} to={toDate}>
+                    <UsageProvider from={fromDate} to={toDate} exportData={exportData}>
                     <Header
                         style={{ padding: 0, background: colorBgContainer }}
                         className='c-barHead'
@@ -403,9 +407,7 @@ const Usage = () => {
                             >
                                 <Tabs
                                     onChange={onTabChange}
-                                    tabBarExtraContent={
-                                        extraActions[activeSection]
-                                    }
+                                    
                                     activeKey={activeSection}
                                     type='card'
                                     size={'middle'}

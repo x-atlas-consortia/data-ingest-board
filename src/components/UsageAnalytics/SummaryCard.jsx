@@ -1,13 +1,13 @@
-import React, { memo } from 'react'
+import React, { memo, useContext } from 'react'
 import { Card, Col, Row, Tooltip, Skeleton, Spin } from 'antd'
 import {
     formatNum,
     formatBytes,
-    roundToTheNearest
 } from '@/lib/helpers/general'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import DetailSuspence from '@/components/DetailSuspence'
 import SQL from '@/lib/helpers/sql'
+import UsageContext from '@/context/UsageContext'
 
 const ApiUsageSummary = memo(({ data, skeleton }) => {
     const getSummary = () => {
@@ -61,6 +61,9 @@ const ApiUsageSummary = memo(({ data, skeleton }) => {
 
 const SummaryCard = memo(
     ({ from, to, title, tabName, cardKey, highlightSection, cardType }) => {
+        
+        const { exportData } = useContext(UsageContext)
+
         const fileDownloadsCardSummary = () => {
             const totalBytesQuery = SQL.fileDownloads.totalBytesTransferred({
                 from,
@@ -71,6 +74,7 @@ const SummaryCard = memo(
                 to
             })
             const totalEntities = SQL.fileDownloads.totalEntities({ from, to })
+            exportData.current[cardKey] = { dateRange: { from, to } }
             return (
                 <>
                     <div>
@@ -78,8 +82,10 @@ const SummaryCard = memo(
                             {' '}
                             <DetailSuspence
                                 query={totalBytesQuery}
-                                buildCallback={(data) =>
-                                    formatBytes(data.rows[0] || 0)
+                                buildCallback={(data) => {
+                                    exportData.current[cardKey]['totalBytes'] = formatBytes(data.rows[0] || 0)
+                                    return formatBytes(data.rows[0] || 0)
+                                }   
                                 }
                             />{' '}
                             <small>downloaded</small>
@@ -89,8 +95,10 @@ const SummaryCard = memo(
                         <Col>
                             <DetailSuspence
                                 query={totalEntities}
-                                buildCallback={(data) =>
-                                    formatNum(data.rows[0][0] || 0)
+                                buildCallback={(data) => {
+                                        exportData.current[cardKey]['totalEntities'] = data.rows[0][0] || 0
+                                        return formatNum(data.rows[0][0] || 0)
+                                    }  
                                 }
                             />
                             <br />
@@ -102,8 +110,10 @@ const SummaryCard = memo(
                             <span>
                                 <DetailSuspence
                                     query={totalDownloadsQuery}
-                                    buildCallback={(data) =>
-                                        formatNum(data.rows[0][0] || 0)
+                                    buildCallback={(data) => {
+                                            exportData.current[cardKey]['totalDownloads'] = data.rows[0][0] || 0
+                                            return formatNum(data.rows[0][0] || 0)
+                                        } 
                                     }
                                 />
                                 &nbsp;
@@ -146,6 +156,11 @@ const SummaryCard = memo(
                                 (total, subArray) => total + (subArray[1] || 0),
                                 0
                             )
+                            exportData.current[cardKey] = {
+                                dateRange: { from, to },
+                                totalHits,
+                                services: data.rows
+                            }
                             return (
                                 <ApiUsageSummary
                                     data={{ totalHits, services: data.rows }}
