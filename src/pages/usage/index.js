@@ -1,42 +1,31 @@
 import React, { useRef, useEffect, useState, useContext } from 'react'
 import {
-    Card,
     Col,
     DatePicker,
     Layout,
     Row,
     theme,
     Tabs,
-    Carousel,
-    Button,
     Tooltip,
-    Spin
 } from 'antd'
 import AppSideNavBar from '@/components/AppSideNavBar'
 import {
     callService,
     eq,
     getHeadersWith,
-    formatNum,
-    formatBytes,
-    roundToTheNearest
+    sleep,
 } from '@/lib/helpers/general'
 import ENVS from '@/lib/helpers/envs'
 import AppContext from '@/context/AppContext'
 import SQL, { indexFixtures } from '@/lib/helpers/sql'
 import Spinner from '@/components/Spinner'
 import { UsageProvider } from '@/context/UsageContext'
-import TABLE from '@/lib/helpers/table'
 import {
     DownloadOutlined,
     ApiOutlined,
-    CodeOutlined,
     CalendarOutlined,
-    ExclamationCircleFilled,
     MinusOutlined,
     PlusOutlined,
-    InfoCircleOutlined,
-    InboxOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import AppModal from '@/components/AppModal'
@@ -77,14 +66,11 @@ const Usage = () => {
     const [extraActions, setExtraActions] = useState({})
     const tabExtraActions = useRef({})
     const exportData = useRef({})
-    const isSearchApiUnauthorized = useRef(false)
     const [showUnauthorized, setShowUnauthorized] = useState(false)
     const dateFormat = 'YYYY-MM-DD'
 
     const [modal, setModal] = useState(modalDefault)
     const [isOverviewCollapsed, setIsOverviewCollapsed] = useState(false)
-    const defaultIsLogScale = useRef({ apiRequests: true, fileDownloads: true })
-    const repoCarouselRef = useRef(null)
 
     const _dispatchGTM = (action, event = 'cta') => {
         dispatchGTM({ action, event, info: getCurrentTab() })
@@ -109,6 +95,7 @@ const Usage = () => {
 
     const handleDateRange = (dates, dateStrings) => {
         const [from, to] = dateStrings || [null, null]
+        setIsBusy(true)
         setFromDate(from)
         setToDate(to)
         _dispatchGTM('dateFilter')
@@ -235,7 +222,10 @@ const Usage = () => {
             setActiveSection(getTabId(tabName))
         }
         setTabs(_tabs)
-        setIsBusy(false)
+        sleep(1000).then(() => {
+            setIsBusy(false)
+        })
+        
     }
 
     const getIndexKeyByActiveTab = (active) => active?.replace('tab-', '')

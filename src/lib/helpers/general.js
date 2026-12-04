@@ -224,3 +224,5 @@ export const dataToArrayofObjects = (rawData) => {
         Object.fromEntries(rawData.columns.map((key, i) => [key, row[i]]))
     )
 }
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))

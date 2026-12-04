@@ -11,7 +11,8 @@ import {
     dataToArrayofObjects,
     formatPerc,
     getHeadersWith,
-    callService
+    callService,
+    sleep
 } from '@/lib/helpers/general'
 import BasicCard from './BasicCard'
 import TableCard from './TableCard'
@@ -1308,7 +1309,7 @@ const ApiRequests = memo(({ from, to }) => {
         const headers = getHeadersWith(globusToken).headers
         const query = 'SELECT * from api_usage LIMIT 300 OFFSET 1'
         const response = await callService(url, headers, { query }, 'POST')
-        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+        
         const ips = {}
         if (response.status == 200) {
             const data = dataToArrayofObjects(response.data)
