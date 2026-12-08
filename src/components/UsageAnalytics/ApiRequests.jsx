@@ -1217,7 +1217,7 @@ const clientsAndUsersCharts = (from, to) => {
                         const data = dataToArrayofObjects(rawData)
                         const onBuildToolTip = (id, e, d) => {
                             return `<div>
-                                <span>${d.data.city}, ${d.data.region}, ${d.data.country}</span> <br>
+                                <span>${d.data.city !== d.data.region ? d.data.city + ', ' : ''}${d.data.region}, ${d.data.country}</span> <br>
                                 <span>${formatNum(d.data.requests)}</span> <br>
                                 <span>${formatNum(d.data.clients)} files</span> <br>
                                 <span>${formatNum(d.data.users)} users</span>

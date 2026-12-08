@@ -812,7 +812,7 @@ const locationsCharts = (from, to) => {
                         const data = dataToArrayofObjects(rawData)
                         const onBuildToolTip = (id, e, d) => {
                             return `<div>
-                                <span>${d.data.city}, ${d.data.region}, ${d.data.country}</span> <br>
+                                <span>${d.data.city !== d.data.region ? d.data.city + ', ' : ''}${d.data.region}, ${d.data.country}</span> <br>
                                 <span>${d.data.terabytes} TB</span> <br>
                                 <span>${formatNum(d.data.files)} files</span> <br>
                                 <span>${formatNum(d.data.users)} users</span>

@@ -25,7 +25,7 @@ const World = memo(
             const formattedData = data.map((d) => ({
                 ...d,
                 meta: worldCities.find(
-                    (city) => city.city_ascii.toUpperCase() === d.data?.city?.toUpperCase()
+                    (w) => w.city_ascii.toUpperCase() === d.data?.city?.toUpperCase() && w.country.toUpperCase() === d.data?.country?.toUpperCase()
                 ),
             }))
                 .filter((d) => d.meta)
