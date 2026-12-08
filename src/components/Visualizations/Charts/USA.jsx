@@ -26,21 +26,22 @@ const USA = memo(({
     const hasLoaded = useRef(false)
 
     const cityMap = usaCities.reduce((map, d) => {
-        map.set(d.city_name, d)
+        map.set(d.city_name + ':' + d.state_name, d)
         return map
     }, new Map())
 
     const countyMap = new Map(topojson.feature(us, us.objects.counties).features.map(d => [d.id, d]))
 
     const stateMap = new Map(topojson.feature(us, us.objects.states).features.map(d => [d.id, d]))
+    const dataKey = (d) => d?.data?.city?.toUpperCase() + ':' + d?.data?.region?.toUpperCase()
 
     const buildChart = ()  => {
         colors.current = {}
 
         const formattedData = data.map((d) => ({
         ...d,
-        county: countyMap.get(cityMap.get(d.data?.city?.toUpperCase())?.county_fipcode),
-        state: stateMap.get(cityMap.get(d.data?.city?.toUpperCase())?.state_fipcode)
+        county: countyMap.get(cityMap.get(dataKey(d))?.county_fipcode),
+        state: stateMap.get(cityMap.get(dataKey(d))?.state_fipcode)
       }))
         .filter(d => d.county)
         .sort((a, b) => d3.descending(a.value, b.value));
