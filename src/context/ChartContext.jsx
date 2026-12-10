@@ -217,12 +217,34 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
 
                 const width = style.width || minWidth
                 const height = style.height || minHeight
-                const margin = { top: 30, right: 0, bottom: 10, left: 70, ...(style.margin || {}) };
+                const margin = { top: 30, right: 0, bottom: 40, left: 70, ...(style.margin || {}) };
             
                 return {width, height, margin,
                     isMobile: width < 500,
                     font: style.fontSize || {title: '16px', ... THEME.visualizations.font}
                 }
+            },
+            checkAxisOverlap: ({ chartId, chart = 'column', axis}) => {
+                // Get all tick text elements as a standard array
+                const ticks = $(getChartSelector(chartId, chart)).find(`.${axis}-axis text`) // axisGroup.nodes();
+                let hasOverlap = false;
+                console.log(`Checking axis overlap for ${chartId} ${ticks.length} ticks`, ticks);
+
+                for (let i = 0; i < ticks.length - 1; i++) {
+                    const currentRect = ticks[i].getBoundingClientRect();
+                    const nextRect = ticks[i + 1].getBoundingClientRect();
+                    const padding = currentRect.width; // Use the width of the current label as padding
+                    console.log(`Current: ${currentRect.right}, Next: ${nextRect.left}, Padding: ${padding} i: ${i}`);
+
+                    // Check if the right edge of the current label + padding crosses the left edge of the next
+                    if (currentRect.right + padding > nextRect.left) {
+                        console.log(`Is overlapping: Current right edge (${currentRect.right}) + padding (${padding}) > Next left edge (${nextRect.left})`);
+                        hasOverlap = true;
+                        break;
+                    }
+                }
+
+                return hasOverlap;
             },
             truncateLabel: (label, max = 30) => {
                 return _truncateLabel(label, max)
@@ -313,9 +335,14 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
                         .attr("dx", "-0.8em")
                         .attr("dy", "0.15em")
                         .attr("transform", "rotate(-45)")
-                        .text(function (d) {
-                            return _truncateLabel(d)
-                        })
+                }
+                if (axis.everyNth) {
+                    axisGroup.each(function(d, i) {
+                        if (i % 2 !== 0) {
+                            d3.select(this).style("display", "none");
+                            d3.select(this).node().parentElement.querySelector("line").style.display = 'none'; // Hide the corresponding tick line
+                        }
+                    });
                 }
             },
             bubbleLegend: ({svg, radius, height, width = 90}) => {

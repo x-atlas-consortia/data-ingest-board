@@ -583,6 +583,7 @@ const endpointsCharts = (from, to) => {
                             <TableCard
                                 data={data}
                                 columns={columns}
+                                tableProps={{rowKey: (record) => `${record.endpoint}-${record.http_method}-${record.host}`}}
                                 title='Endpoints'
                                 subTitle={`Top 80 host, method and endpoint pattern combinations by requests, all time. Path variables are shown as patterns such as {id}; (unmatched) means no pattern was recorded. From ${from} to ${to}`}
                             />
@@ -716,6 +717,7 @@ const endpointsCharts = (from, to) => {
                                 data={data}
                                 columns={columns}
                                 title='Most requested datasets'
+                                tableProps={{rowKey: (record) => `${record.application_id}-${record.dataset_type}`}}
                                 footer={
                                     <small>
                                         <strong>Why this view:</strong> shows
@@ -823,6 +825,7 @@ const clientsAndUsersCharts = (from, to) => {
                                 data={data}
                                 columns={columns}
                                 title='Client types'
+                                tableProps={{rowKey: (record) => `${record.client_type}`}}
                                 footer={
                                     <small>
                                         <strong>Why this view:</strong>{' '}
@@ -1140,6 +1143,7 @@ const clientsAndUsersCharts = (from, to) => {
                                 data={data}
                                 columns={columns}
                                 title='Most active users'
+                                tableProps={{rowKey: (record) => `${record.user_name}-${record.country}`}}
                                 subTitle={`Top 50 signed-in users by requests, all time, with how broadly and how long each uses the API. From ${from} to ${to}`}
                                 footer={<small><strong>Why this view:</strong> separates sustained integrations (many active months, many entities) from one-off scripts.</small>}
                             />

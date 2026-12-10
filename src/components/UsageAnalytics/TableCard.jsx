@@ -5,7 +5,7 @@ import SearchFilterTable from '@/components/DataTable/SearchFilterTable'
 import TABLE from '@/lib/helpers/table'
 import UsageContext from '@/context/UsageContext'
 
-const TableCard = memo(({ title, subTitle, data, columns, footer }) => {
+const TableCard = memo(({ title, subTitle, data, columns, footer, tableProps }) => {
     const tableRef = useRef(null)
     const { from, to } = useContext(UsageContext)
 
@@ -77,6 +77,7 @@ const TableCard = memo(({ title, subTitle, data, columns, footer }) => {
                     data={data}
                     columns={columns}
                     tableProps={{
+                        ...tableProps,
                         size: 'small',
                         pagination: false,
                         scroll: { y: 400, x: 'max-content' }

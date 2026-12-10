@@ -290,7 +290,7 @@ const downloadsCharts = (from, to) => {
 
                                 return (
                                     <BasicCard
-                                        key='data-transferred-by-assay'
+                                        chartId='data-transferred-by-assay'
                                         chartType='StackedColumn'
                                         title='Data transferred by assay, per month'
                                         subTitle={`Dataset types grouped to their base assay (pipeline suffix removed). Seven largest by all-time volume, the rest as Other. NA is mostly uploads and publications. From ${from} to ${to}`}
@@ -392,9 +392,7 @@ const downloadsCharts = (from, to) => {
                                         footer={
                                             <small>
                                                 <strong>Why this view:</strong>{' '}
-                                                shows user activity patterns and
-                                                identifies trends in user
-                                                engagement over time.
+                                                new-user acquisition and retention are the clearest signal of growing reach; volume alone can grow from a handful of repeat users.
                                             </small>
                                         }
                                     />
@@ -417,12 +415,14 @@ const downloadsCharts = (from, to) => {
                             {
                                 title: 'Dataset type',
                                 dataIndex: 'dataset_type',
-                                key: 'dataset_type'
+                                key: 'dataset_type',
+                                width: '250px'
                             },
                             {
                                 title: 'Assay',
                                 dataIndex: 'assay',
-                                key: 'assay'
+                                key: 'assay',
+                                width: '190px'
                             },
                             {
                                 title: 'TB',
@@ -459,8 +459,9 @@ const downloadsCharts = (from, to) => {
                             <TableCard
                                 data={data}
                                 columns={columns}
+                                tableProps={{rowKey: (record) => `${record.dataset_type}-${record.assay}`}}
                                 title='Dataset Types'
-                                subTitle={`All time, one row per dataset type including pipeline. Median file size helps explain file-count vs volume differences. From ${from} to ${to}`}
+                                subTitle={`One row per dataset type including pipeline. Median file size helps explain file-count vs volume differences. From ${from} to ${to}`}
                             />
                         )
                     }}
@@ -484,7 +485,8 @@ const downloadsCharts = (from, to) => {
                             {
                                 title: 'Dataset type',
                                 dataIndex: 'dataset_type',
-                                key: 'dataset_type'
+                                key: 'dataset_type',
+                                width: '250px'
                             },
                             {
                                 title: 'Users',
@@ -506,19 +508,22 @@ const downloadsCharts = (from, to) => {
                             {
                                 title: 'Orgs',
                                 dataIndex: 'orgs',
-                                key: 'orgs'
+                                key: 'orgs',
+                                render: (text) => <span>{formatNum(text)}</span>
                             },
 
                             {
                                 title: 'Files',
                                 dataIndex: 'files',
-                                key: 'files'
+                                key: 'files',
+                                render: (text) => <span>{formatNum(text)}</span>
                             },
 
                             {
                                 title: 'Unique files',
                                 dataIndex: 'unique_files',
-                                key: 'unique_files'
+                                key: 'unique_files',
+                                render: (text) => <span>{formatNum(text)}</span>
                             },
                             {
                                 title: 'TB',
@@ -536,6 +541,7 @@ const downloadsCharts = (from, to) => {
                             <TableCard
                                 data={data}
                                 columns={columns}
+                                tableProps={{rowKey: (record) => `${record.application_id}-${record.dataset_type}`}}
                                 title='Most widely used datasets'
                                 subTitle={`Top 50 entities by distinct users. Unique files is the number of different files taken; the gap to Files shows repeat downloads. From ${from} to ${to}`}
                                 footer={

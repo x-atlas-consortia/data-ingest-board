@@ -26,10 +26,6 @@ const Column = memo(({
         // Declare the chart dimensions and margins.
         const sizing = svgDo({ data }).sizing(style, chartId)
 
-        if (svgDo({ xAxis }).showXLabels() && xAxis.rotateLabels) {
-            svgDo({}).adjustSizingByTicks(sizing, names)
-        }
-
         const { width, height, margin } = sizing
 
         // Declare the x (horizontal position) scale.
@@ -107,6 +103,7 @@ const Column = memo(({
 
         // Add the x-axis and label.
         const xAxisGroup = svg.append('g')
+            .attr('class', 'x-axis axis')
             .attr('transform', `translate(0,${height - margin.bottom})`)
             .style("color", THEME.visualizations.axis.color)
             .call(
@@ -120,12 +117,10 @@ const Column = memo(({
             .attr('class', 'x-axis-label')
             .style('display', svgDo({  xAxis }).showXLabels() ? 'block' : 'none')
             .style('font-size', sizing.font.size)
-            
-
-        svgDo({ xAxis }).rotateLabels({ axisGroup: xAxisGroup, axis: xAxis })
 
         // Add the y-axis and label, and remove the domain line.
         svg.append('g')
+            .attr('class', 'y-axis axis')
             .attr('transform', `translate(${margin.left},0)`)
             .style("color", THEME.visualizations.axis.color)
             .call(
@@ -178,6 +173,13 @@ const Column = memo(({
         $(getChartSelector(chartId)).html('')
         appendTooltip(chartId)
         $(getChartSelector(chartId)).append(buildChart())
+
+        const hasOverlap = svgDo({ xAxis }).checkAxisOverlap({ chartId, axis: 'x' })
+        if (hasOverlap) {
+            xAxis.rotateLabels = true
+        }
+        
+        svgDo({ xAxis }).rotateLabels({ axisGroup: d3.selectAll(`${getChartSelector(chartId)} .x-axis text`), axis: xAxis })
 
         if (setLegend) {
             setLegend(colors.current)

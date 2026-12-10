@@ -46,6 +46,7 @@ const GroupedColumn = memo(({
             .padding([0.2])
 
         svg.append('g')
+            .attr('class', 'x-axis axis')
             .attr('transform', `translate(0,${height - margin.bottom})`)
             .call(d3.axisBottom(x))
 
@@ -60,6 +61,7 @@ const GroupedColumn = memo(({
         const minY = domain[0]
 
         g.append('g')
+            .attr('class', 'y-axis axis')
             .attr('transform', `translate(${margin.left},0)`)
             .call(d3.axisLeft(y).ticks(ticks))
 

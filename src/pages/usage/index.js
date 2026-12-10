@@ -270,11 +270,11 @@ const Usage = () => {
     }
 
     useEffect(() => {
-        if (globusToken) {
+        //if (globusToken) {
             fetchData().then((data) => {
                 getCards(data)
             })
-        }
+        //}
     }, [globusToken, fromDate, toDate])
 
     useEffect(() => {
@@ -303,7 +303,7 @@ const Usage = () => {
     return (
         <Layout style={{ minHeight: '100vh' }}>
             <AppSideNavBar
-                activeTab={getCurrentTab()}
+                activeTab={Object.keys(indicesSections.current)[0]}
                 exportHandler={showUnauthorized ? undefined : exportHandler}
             />
             {showUnauthorized && (

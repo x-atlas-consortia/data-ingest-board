@@ -48,6 +48,7 @@ const StackedColumn = memo(({
 
         const xAxisGroup = g
             .append('g')
+            .attr('class', 'x-axis axis')
             .attr('transform', `translate(0,${height - margin.bottom})`)
             .style('color', THEME.visualizations.axis.color)
             .call(
@@ -61,7 +62,6 @@ const StackedColumn = memo(({
             .attr('class', 'x-axis-label')
             .style('font-size', sizing.font.size)
 
-   
         const _minY = yAxis.minY || (yAxis.scaleLog ? 1 : 0)
 
         const stackGen = d3.stack()
@@ -79,6 +79,7 @@ const StackedColumn = memo(({
         const minY = domain[0]
 
         g.append('g')
+            .attr('class', 'y-axis axis')
             .attr('transform', `translate(${margin.left},0)`)
             .style("color", THEME.visualizations.axis.color)
             .call(
@@ -175,6 +176,14 @@ const StackedColumn = memo(({
         $(getChartSelector(chartId, chartType)).html('')
         appendTooltip(chartId, chartType)
         $(getChartSelector(chartId, chartType)).append(buildChart())
+
+        const hasOverlap = svgDo({ xAxis }).checkAxisOverlap({ chartId, chart: chartType, axis: 'x' })
+        if (hasOverlap) {
+            xAxis.rotateLabels = true
+            xAxis.everyNth = true
+        }
+        
+        svgDo({ xAxis }).rotateLabels({ axisGroup: d3.selectAll(`${getChartSelector(chartId, chartType)} .x-axis text`), axis: xAxis })
 
         if (setLegend) {
             setLegend(colors.current)
