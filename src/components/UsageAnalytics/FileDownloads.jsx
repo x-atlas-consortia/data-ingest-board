@@ -1,4 +1,4 @@
-import React, { memo, useState, Fragment } from 'react'
+import React, { memo, useState } from 'react'
 import { Tabs } from 'antd'
 import DetailSuspence from '@/components/DetailSuspence'
 import SQL from '@/lib/helpers/sql'

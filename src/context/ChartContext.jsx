@@ -373,6 +373,12 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
                 const zoom = d3.zoom()
                     .scaleExtent([0.5, 8]) // Min and max zoom scale
                     .translateExtent([[-(width/2), -(height/2)], [width + (width / 2), height + (height/2)]])
+                    .filter((event) => {
+                        if (event.type === "wheel") {
+                        return event.ctrlKey || event.metaKey;
+                        }
+                        return !event.button;
+                    })
                     .on("zoom", (event) => {
                         g.attr("transform", event.transform);
                     });
