@@ -23,13 +23,13 @@ const GroupedColumn = memo(({
     const buildChart = () => {
         colors.current = {}
         const sizing = svgDo({ data }).sizing(style, chartId, chartType)
-        let { width, height, margin } = sizing
+        const { width, height, margin } = sizing
 
         // append the svg object to the body of the page
         const svg = d3
             .create('svg')
-            .attr('width', width)
-            .attr('height', height)
+            // .attr('width', width)
+            // .attr('height', height)
             .attr('viewBox', [0, 0, width, height + margin.top])
 
         const g = svg.append('g')
@@ -171,6 +171,11 @@ const GroupedColumn = memo(({
     useEffect(() => {
         updateChart()
     }, [filters, yAxis])
+
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
 
     return (
         <div

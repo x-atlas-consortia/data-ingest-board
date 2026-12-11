@@ -51,8 +51,6 @@ const USA = memo(({
             return path.centroid(feature);
         }
 
-        console.log('USA', formattedData)
-
         // Specify the chart’s dimensions.
         const width = 1100;
         const height = 610;
@@ -130,6 +128,11 @@ const USA = memo(({
             updateChart()
         }
     }, [data])
+
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
 
     return (
         <div className={`${selectors.base}chart ${selectors.base}geoUSA`} id={`${selectors.base}geoUSA--${chartId}`}></div>

@@ -188,6 +188,11 @@ const OverlappedColumn = memo(({
         updateChart()
     }, [filters, yAxis])
 
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
+
     return (
         <div
             className={`c-visualizations__chart c-visualizations__overlappedColumn`}

@@ -197,10 +197,11 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
                 let $parent = $(getChartSelector(chartId, chart))
                 let divWidth = $parent.width()
                 let i = 0
-                
-                while (divWidth <= 0 && i < 3) {
+
+                while (divWidth <= 0 && i < 3) { 
                     $parent = $parent.parent()
                     divWidth = $parent.width()
+                 
                     i++
                 }
 
@@ -211,40 +212,63 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
                 divWidth = Math.min(divWidth, viewportWidth)
                 divWidth = Math.max(_minWidth, divWidth)
 
-                const minWidth = style.minWidth || divWidth || 728
+                const minWidth = style.minWidth || divWidth || _minWidth
                 
                 const minHeight = style.minHeight || 500
 
                 const width = style.width || minWidth
                 const height = style.height || minHeight
-                const margin = { top: 30, right: 0, bottom: 40, left: 70, ...(style.margin || {}) };
+                const margin = { top: 30, right: 0, bottom: 10, left: 70, ...(style.margin || {}) };
             
                 return {width, height, margin,
                     isMobile: width < 500,
                     font: style.fontSize || {title: '16px', ... THEME.visualizations.font}
                 }
             },
-            checkAxisOverlap: ({ chartId, chart = 'column', axis}) => {
+            checkAxisTicksOverlap: ({ chartId, chart = 'column', axisName }) => {
                 // Get all tick text elements as a standard array
-                const ticks = $(getChartSelector(chartId, chart)).find(`.${axis}-axis text`) // axisGroup.nodes();
+                const $svg = $(getChartSelector(chartId, chart))
+                const ticks = $svg.find(`.${axisName}-axis text`) // axisGroup.nodes();
                 let hasOverlap = false;
-                console.log(`Checking axis overlap for ${chartId} ${ticks.length} ticks`, ticks);
 
                 for (let i = 0; i < ticks.length - 1; i++) {
                     const currentRect = ticks[i].getBoundingClientRect();
                     const nextRect = ticks[i + 1].getBoundingClientRect();
-                    const padding = currentRect.width; // Use the width of the current label as padding
-                    console.log(`Current: ${currentRect.right}, Next: ${nextRect.left}, Padding: ${padding} i: ${i}`);
+                    const padding = currentRect.width + 20; // Use the width of the current label as padding
 
                     // Check if the right edge of the current label + padding crosses the left edge of the next
                     if (currentRect.right + padding > nextRect.left) {
-                        console.log(`Is overlapping: Current right edge (${currentRect.right}) + padding (${padding}) > Next left edge (${nextRect.left})`);
                         hasOverlap = true;
                         break;
                     }
                 }
 
                 return hasOverlap;
+            },
+            checkAxisTicksClipping: ({ chartId, chart = 'column', axisName }) => {
+                const $svg = $(getChartSelector(chartId, chart))
+                const ticks = $svg.find(`.${axisName}-axis text`);
+               
+                const overflow = (tick, length) => {
+                   
+                    if (length <= 1) return;
+                   
+                    const text = tick.getAttribute('data-label');
+                    
+                    const tickRect = tick.getBoundingClientRect();
+                    const svgRect = $svg[0].getBoundingClientRect();
+                    const svgBottom = svgRect.bottom;
+                    if (tickRect.bottom > svgBottom) {
+                        const newLength = length - 3;
+                        const newText = text.length > length ? text.substring(0, length + 2) + "..." : text
+                        tick.innerHTML = newText;
+                        overflow(tick, newLength);
+                    }
+                }
+
+                for (let i = 0; i < ticks.length; i++) {
+                    overflow(ticks[i], ticks[i].getAttribute('data-label').length);
+                }
             },
             truncateLabel: (label, max = 30) => {
                 return _truncateLabel(label, max)
@@ -339,11 +363,20 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
                 if (axis.everyNth) {
                     axisGroup.each(function(d, i) {
                         if (i % 2 !== 0) {
-                            d3.select(this).style("display", "none");
-                            d3.select(this).node().parentElement.querySelector("line").style.display = 'none'; // Hide the corresponding tick line
+                            d3.select(this).style("opacity", "0.5");
+                            d3.select(this).node().parentElement.querySelector("line").style.opacity = '0.3'; // Hide the corresponding tick line
                         }
                     });
                 }
+            },
+            callZoom: ({svg, g, height, width}) => {
+                const zoom = d3.zoom()
+                    .scaleExtent([0.5, 8]) // Min and max zoom scale
+                    .translateExtent([[-(width/2), -(height/2)], [width + (width / 2), height + (height/2)]])
+                    .on("zoom", (event) => {
+                        g.attr("transform", event.transform);
+                    });
+                    svg.call(zoom);
             },
             bubbleLegend: ({svg, radius, height, width = 90}) => {
                 let legendData = radius.ticks(4).slice(1)
@@ -386,7 +419,17 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
         }
     }
 
-    
+    const adjustTicksLabels = ({ chartId, chart = 'column', axisOptions, axisName = 'x' }) => {
+        const hasOverlap = svgDo({ xAxis: axisOptions }).checkAxisTicksOverlap({ chartId, chart, axisName })
+        if (hasOverlap) {
+            axisOptions.rotateLabels = true
+            axisOptions.everyNth = true
+        }
+        
+        svgDo({ xAxis: axisOptions }).rotateLabels({ axisGroup: d3.selectAll(`${getChartSelector(chartId, chart)} .${axisName}-axis text`), axis: axisOptions })
+
+        svgDo({ xAxis: axisOptions }).checkAxisTicksClipping({ chartId, chart, axisName })
+    }
 
     return <ChartContext.Provider value={{
         getChartSelector,
@@ -397,6 +440,7 @@ export const ChartProvider = ({ children, onBuildToolTip }) => {
         colors,
         chartData,
         getSubGroupSum,
+        adjustTicksLabels,
     }}>{children}</ChartContext.Provider>
 }
 

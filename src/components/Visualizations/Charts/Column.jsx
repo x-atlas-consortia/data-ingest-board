@@ -15,9 +15,10 @@ const Column = memo(({
     xAxis = {}
 }) => {
     const hasLoaded = useRef(false)
-    const { colors, getChartSelector, toolTipHandlers, svgDo, appendTooltip } =
+    const { colors, getChartSelector, toolTipHandlers, svgDo, appendTooltip, adjustTicksLabels } =
         useContext(ChartContext)
     const chartData = useRef([])
+    const chartType = 'column'
 
     const buildChart = () => {
         colors.current = {}
@@ -54,16 +55,18 @@ const Column = memo(({
         // Create the SVG container.
         const svg = d3
             .create('svg')
-            .attr('width', width)
-            .attr('height', height)
+            // .attr('width', width)
+            // .attr('height', height)
             .attr('viewBox', [0, 0, width, height + margin.top])
 
-        svgDo({}).grid({ g: svg, y, hideGrid: style.hideGrid, ticks, sizing })
+        const g = svg.append('g')
+
+        svgDo({}).grid({ g, y, hideGrid: style.hideGrid, ticks, sizing })
         const formatVal = ({ d, v }) =>
             svgDo({}).valueFormatter({ d, v, style })
 
         // Add a rect for each bar.
-        svg.append('g')
+        g.append('g')
             .selectAll()
             .data(data)
             .join('rect')
@@ -90,7 +93,7 @@ const Column = memo(({
             })
 
         // Animation
-        svg.selectAll('rect')
+        g.selectAll('rect')
             .transition()
             .duration(800)
             .attr('y', (d) => y(d.value))
@@ -102,7 +105,7 @@ const Column = memo(({
             })
 
         // Add the x-axis and label.
-        const xAxisGroup = svg.append('g')
+        const xAxisGroup = g.append('g')
             .attr('class', 'x-axis axis')
             .attr('transform', `translate(0,${height - margin.bottom})`)
             .style("color", THEME.visualizations.axis.color)
@@ -115,11 +118,13 @@ const Column = memo(({
             )
             .selectAll('text')
             .attr('class', 'x-axis-label')
+            .attr('data-label', (d, i) => xAxis.formatter ? xAxis.formatter(d, i) : d)
             .style('display', svgDo({  xAxis }).showXLabels() ? 'block' : 'none')
             .style('font-size', sizing.font.size)
+            .text((d, i) => xAxis.formatter ? xAxis.formatter(d, i) : d)
 
         // Add the y-axis and label, and remove the domain line.
-        svg.append('g')
+        g.append('g')
             .attr('class', 'y-axis axis')
             .attr('transform', `translate(${margin.left},0)`)
             .style("color", THEME.visualizations.axis.color)
@@ -137,7 +142,7 @@ const Column = memo(({
 
         svgDo({ xAxis, yAxis }).axisLabels({ svg, sizing })
 
-        const highlightGroup = svg.append("g").attr("class", "highlights")
+        const highlightGroup = g.append("g").attr("class", "highlights")
 
         highlightGroup.selectAll(".column-hover")
             .data(data)
@@ -165,6 +170,8 @@ const Column = memo(({
             })
             .on('mousemove', toolTipHandlers(chartId).mousemove)
 
+        svgDo({}).callZoom({svg, g, width, height})
+
         // Return the SVG element.
         return svg.node()
     }
@@ -174,12 +181,7 @@ const Column = memo(({
         appendTooltip(chartId)
         $(getChartSelector(chartId)).append(buildChart())
 
-        const hasOverlap = svgDo({ xAxis }).checkAxisOverlap({ chartId, axis: 'x' })
-        if (hasOverlap) {
-            xAxis.rotateLabels = true
-        }
-        
-        svgDo({ xAxis }).rotateLabels({ axisGroup: d3.selectAll(`${getChartSelector(chartId)} .x-axis text`), axis: xAxis })
+        adjustTicksLabels({ chartId, chart: chartType, axisOptions: xAxis, axisName: 'x' })
 
         if (setLegend) {
             setLegend(colors.current)
@@ -199,6 +201,11 @@ const Column = memo(({
     useEffect(() => {
         updateChart()
     }, [filters, yAxis])
+
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
 
     return (
         <div

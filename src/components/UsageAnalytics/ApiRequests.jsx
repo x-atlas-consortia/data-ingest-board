@@ -131,7 +131,7 @@ const trafficCharts = (from, to) => {
         {
             component: (
                 <div className='row mt-2' key='monthly-requests-by-api--requests-per-response-code'>
-                    <div className='col-md-6'>
+                    <div className='col-lg-6'>
                         <DetailSuspence
                             key='monthly-requests-by-api'
                             suspenseBlockStyle={true}
@@ -272,7 +272,7 @@ const trafficCharts = (from, to) => {
                             }}
                         />
                     </div>
-                    <div className='col-md-6'>
+                    <div className='col-lg-6'>
                         <DetailSuspence
                             key='requests-per-response-code'
                             suspenseBlockStyle={true}
@@ -846,7 +846,7 @@ const clientsAndUsersCharts = (from, to) => {
         {
             component: (
                 <div className='row mt-2' key='signed-in-vs-anonymous--requests-by-countries'>
-                    <div className='col-md-6'>
+                    <div className='col-lg-6'>
                         <DetailSuspence
                             key='signed-in-vs-anonymous'
                             suspenseBlockStyle={true}
@@ -952,7 +952,7 @@ const clientsAndUsersCharts = (from, to) => {
                             }}
                         />
                     </div>
-                    <div className='col-md-6'>
+                    <div className='col-lg-6'>
                         <DetailSuspence
                             key='requests-by-countries'
                             suspenseBlockStyle={true}

@@ -138,7 +138,7 @@ const TabContent = memo(({ tabKey, cardType, from, to }) => {
                             }))
                 }
                 tinyCards.push(
-                    <div key={q} className='col-md-2'>
+                    <div key={q} className='col-md-6 col-lg-2'>
                         <TinyCard
                             cardKey={q}
                             query={SQL.apiRequests.lastXMonths[q]({ months })}
@@ -168,7 +168,7 @@ const TabContent = memo(({ tabKey, cardType, from, to }) => {
             let months = _months.fileDownloads
             for (const q in SQL.fileDownloads.lastXMonths) {
                 tinyCards.push(
-                    <div key={q} className='col-md-2'>
+                    <div key={q} className='col-md-6 col-lg-2'>
                         <TinyCard
                             cardKey={tabKey}
                             query={SQL.fileDownloads.lastXMonths[q]({ months })}

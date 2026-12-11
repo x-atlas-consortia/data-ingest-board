@@ -38,8 +38,6 @@ const StackedBar = memo(({
 
         const subgroups = Object.keys(subGroupLabels)
         const getSubgroupLabel = (v) => subGroupLabels[v] || v
-
-        const groups = data.map((d) => d?.group)
         
         const _minX = xAxis.minY || (xAxis.scaleLog ? 1 : 0)
 
@@ -169,6 +167,8 @@ const StackedBar = memo(({
              })
 
 
+        svgDo({}).callZoom({svg, g, width, height})
+
         // Return the SVG element.
         return svg.node()
     }
@@ -196,6 +196,11 @@ const StackedBar = memo(({
     useEffect(() => {
         updateChart()
     }, [filters, xAxis])
+
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
 
     return (
         <div

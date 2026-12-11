@@ -60,8 +60,8 @@ const Bar = memo(({
         // Create the SVG container.
         const svg = d3
             .create('svg')
-            .attr('width', width)
-            .attr('height', height)
+            // .attr('width', width)
+            // .attr('height', height)
             .attr('viewBox', [
                 0,
                 0,
@@ -175,6 +175,8 @@ const Bar = memo(({
                 return i * 100
             })
 
+        svgDo({}).callZoom({svg, g, width, height})
+        
 
         // Return the SVG element.
         return svg.node()
@@ -203,6 +205,11 @@ const Bar = memo(({
     useEffect(() => {
         updateChart()
     }, [filters, xAxis])
+
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
 
     return (
         <div

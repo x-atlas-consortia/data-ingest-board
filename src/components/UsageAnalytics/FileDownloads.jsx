@@ -229,7 +229,7 @@ const downloadsCharts = (from, to) => {
         {
             component: (
                 <div className='row mt-2' key='data-transferred-by-assay--active-users-by-month'>
-                    <div className='col-md-6'>
+                    <div className='col-lg-6'>
                         <DetailSuspence
                             key='data-transferred-by-assay'
                             suspenseBlockStyle={true}
@@ -309,7 +309,7 @@ const downloadsCharts = (from, to) => {
                             }}
                         />
                     </div>
-                    <div className='col-md-6'>
+                    <div className='col-lg-6'>
                         <DetailSuspence
                             key='active-users-by-month'
                             suspenseBlockStyle={true}
@@ -603,6 +603,7 @@ const locationsCharts = (from, to) => {
                                         data: d
                                     })),
                                     style: {
+                                        margin: {left: 0},
                                         valueFormatter: ({ d, v }) => {
                                             return formatBytes(v)
                                         }
@@ -904,7 +905,7 @@ const FileDownloads = memo(({ from, to }) => {
             key: 'downloads',
             label: 'Downloads',
             children: (
-                <div>
+                <div key='downloads-charts'>
                     {downloadsCharts(from, to).map((chart, i) => chart.component)}
                 </div>
             )
@@ -913,7 +914,7 @@ const FileDownloads = memo(({ from, to }) => {
             key: 'locations',
             label: 'Locations',
             children: (
-                <div>
+                <div key='locations-charts'>
                     {locationsCharts(from, to).map((chart) => chart.component)}
                 </div>
             )

@@ -231,6 +231,11 @@ const Line = memo(
             updateChart()
         }, [filters])
 
+        useEffect(() => {
+            window.addEventListener('resize', updateChart);
+            return () => window.removeEventListener('resize', updateChart);
+        }, [])
+
         return (
             <div
                 className={`c-visualizations__chart c-visualizations__line`}

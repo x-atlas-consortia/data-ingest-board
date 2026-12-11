@@ -130,6 +130,11 @@ const Pie = memo(({
         }
     }, [data])
 
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
+
     return (
         <div className={`${selectors.base}chart ${selectors.base}pie`} id={`${selectors.base}pie--${chartId}`}></div>
     )

@@ -15,7 +15,7 @@ const StackedColumn = memo(({
     xAxis = {}
 }) => {
     const hasLoaded = useRef(false)
-    const { getSubGroupSum, getChartSelector, toolTipHandlers, svgDo, appendTooltip, colors } =
+    const { getSubGroupSum, getChartSelector, toolTipHandlers, svgDo, appendTooltip, colors, adjustTicksLabels } =
         useContext(ChartContext)
 
     const chartType = 'stackedColumn'
@@ -29,8 +29,8 @@ const StackedColumn = memo(({
         // append the svg object to the body of the page
         const svg = d3
             .create('svg')
-            .attr('width', width)
-            .attr('height', height)
+            // .attr('width', width)
+            // .attr('height', height)
             .attr('viewBox', [0, 0, width, height + margin.top])
 
         const g = svg.append('g')
@@ -60,6 +60,8 @@ const StackedColumn = memo(({
             )
             .selectAll('text')
             .attr('class', 'x-axis-label')
+            .attr('data-label', (d, i) => xAxis.formatter ? xAxis.formatter(d, i) : d)
+            .attr('title', (d, i) => xAxis.formatter ? xAxis.formatter(d, i) : d)
             .style('font-size', sizing.font.size)
 
         const _minY = yAxis.minY || (yAxis.scaleLog ? 1 : 0)
@@ -138,12 +140,12 @@ const StackedColumn = memo(({
             .attr("height", 0)
             .attr("width", svgDo({}).shapeBandwidth(x).size )
 
-        svg.selectAll('rect')
+        g.selectAll('rect')
             .on('mouseover', toolTipHandlers(chartId, chartType).mouseover)
             .on('mousemove', toolTipHandlers(chartId, chartType).mousemove)
             .on('mouseleave', toolTipHandlers(chartId, chartType).mouseleave)
 
-        svg.selectAll("rect")
+        g.selectAll("rect")
             .transition()
             .duration(800)
             .attr("y", d => {
@@ -169,6 +171,8 @@ const StackedColumn = memo(({
                 toolTipHandlers(chartId).mouseleave(event, d, false)
             })
 
+        svgDo({}).callZoom({svg, g, width, height})
+
         return svg.node()
     }
 
@@ -177,13 +181,7 @@ const StackedColumn = memo(({
         appendTooltip(chartId, chartType)
         $(getChartSelector(chartId, chartType)).append(buildChart())
 
-        const hasOverlap = svgDo({ xAxis }).checkAxisOverlap({ chartId, chart: chartType, axis: 'x' })
-        if (hasOverlap) {
-            xAxis.rotateLabels = true
-            xAxis.everyNth = true
-        }
-        
-        svgDo({ xAxis }).rotateLabels({ axisGroup: d3.selectAll(`${getChartSelector(chartId, chartType)} .x-axis text`), axis: xAxis })
+        adjustTicksLabels({ chartId, chart: chartType, axisOptions: xAxis, axisName: 'x' })
 
         if (setLegend) {
             setLegend(colors.current)
@@ -205,10 +203,15 @@ const StackedColumn = memo(({
         updateChart()
     }, [filters, yAxis])
 
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
+
     return (
         <div
             className={`c-visualizations__chart c-visualizations__stackedColumn`}
-            id={`c-visualizations__stackedColumn--${chartId}`} style={{overflowX: 'hidden'}}
+            id={`c-visualizations__stackedColumn--${chartId}`}
         ></div>
     )
 })

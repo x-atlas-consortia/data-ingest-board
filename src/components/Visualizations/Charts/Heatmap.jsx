@@ -103,6 +103,11 @@ const Heatmap = memo(({
         }
     }, [data])
 
+    useEffect(() => {
+        window.addEventListener('resize', updateChart);
+        return () => window.removeEventListener('resize', updateChart);
+    }, [])
+
     return (
         <div className={`${selectors.base}chart ${selectors.base}heatmap`} id={`${selectors.base}heatmap--${chartId}`}></div>
     )
