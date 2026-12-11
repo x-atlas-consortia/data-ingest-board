@@ -53,7 +53,7 @@ const TabChartCard = memo(({ title, subTitle, data, chartType, footer }) => {
             title: 'Chart features',
             description: (
                 <ul>
-                    <li>Hover over bars and axis (stacked charts) to view more information.</li>
+                    <li>Hover over bars, lines and/or axis labels (stacked charts) to view more information.</li>
                     <li>
                         Zoom charts by holding down Ctrl/CMD while scrolling
                         mouse. Click and hold/drag to pan.
