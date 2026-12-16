@@ -45,7 +45,7 @@
     "react-idle-timer": "^5.7.2",
     "stylus": "^0.64.0",
     "xac-loglevel": "github:x-atlas-consortia/xac-loglevel#1.0.4",
-    "xac-sankey": "github:x-atlas-consortia/data-sankey#1.2.0"
+    "xac-sankey": "github:x-atlas-consortia/data-sankey#1.2.1"
   },
   "devDependencies": {
     "eslint": "^9.38.0",

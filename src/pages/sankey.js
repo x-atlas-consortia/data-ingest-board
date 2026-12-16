@@ -136,7 +136,6 @@ function SankeyPage() {
 
     return (
         <div className='App bg--galGrey'>
-            { isHM() && <script type='text/javascript' src='https://unpkg.com/lz-string@1.5.0/libs/lz-string.js'></script>}
             {isLoading || (isLogout && <></>)}
             {!isLoading && (!isAuthenticated || unauthorized) && !isLogout && (
                 <AppLogin
