@@ -46,6 +46,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .idea
+.next
 
 # IDE Files
 .vscode*
@@ -53,3 +54,5 @@ yarn-error.log*
 # Banner config
 src/public/content/banners/index.json
 src/public/js/addons.js
+
+src/data/*.duckdb
